@@ -1,0 +1,16 @@
+# Secrets
+.env
+*.p8
+*.pem
+profiles.yml
+
+# dbt
+dbt_controle_gestion/target/
+dbt_controle_gestion/dbt_packages/
+dbt_controle_gestion/logs/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

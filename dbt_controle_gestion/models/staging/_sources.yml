@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Données brutes de l'ERP chargées par Airbyte"
+    database: CONTROLE_GESTION
+    schema: RAW
+    tables:
+      - name: budget
+        description: "Budget mensuel prévisionnel"
+      - name: ecritures
+        description: "Écritures comptables réelles"
+      - name: centres_cout
+        description: "Départements / centres de coûts"
+      - name: comptes
+        description: "Plan comptable (charges et produits)"
+      - name: projets
+        description: "Projets de l'entreprise"

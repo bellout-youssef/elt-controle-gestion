@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: fact_ecarts
+    description: "Écarts budget / réel par mois, centre de coûts, compte et projet"
+    meta:
+      label: "Écarts budget / réel"
+      joins:
+        - join: dim_centre_cout
+          sql_on: ${fact_ecarts.id_centre} = ${dim_centre_cout.id_centre}
+        - join: dim_compte
+          sql_on: ${fact_ecarts.id_compte} = ${dim_compte.id_compte}
+        - join: dim_projet
+          sql_on: ${fact_ecarts.id_projet} = ${dim_projet.id_projet}
+    columns:
+      - name: id_ecart
+        tests: [unique, not_null]
+      - name: date_mois
+        description: "Mois"
+        meta:
+          dimension:
+            type: date
+            time_intervals: ["MONTH", "QUARTER", "YEAR"]
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_mois}
+      - name: id_centre
+        tests:
+          - relationships: {to: ref('dim_centre_cout'), field: id_centre}
+      - name: id_compte
+        tests:
+          - relationships: {to: ref('dim_compte'), field: id_compte}
+      - name: id_projet
+        tests:
+          - relationships: {to: ref('dim_projet'), field: id_projet}
+      - name: montant_budget
+        meta:
+          metrics:
+            total_budget:
+              type: sum
+              label: "Budget"
+              format: "#,##0"
+      - name: montant_reel
+        meta:
+          metrics:
+            total_reel:
+              type: sum
+              label: "Réel"
+              format: "#,##0"
+      - name: ecart
+        meta:
+          metrics:
+            total_ecart:
+              type: sum
+              label: "Écart (réel - budget)"
+              format: "#,##0"
+            ecart_pct:
+              type: number
+              label: "Écart %"
+              sql: "DIV0(${total_ecart}, ${total_budget}) * 100"
+              round: 1
+            taux_consommation:
+              type: number
+              label: "Taux de consommation du budget %"
+              sql: "DIV0(${total_reel}, ${total_budget}) * 100"
+              round: 1
+      - name: ecart_favorable
+        description: "Vrai si l'écart est favorable"
+
+  - name: dim_date
+    columns:
+      - name: date_mois
+        tests: [unique, not_null]
+  - name: dim_centre_cout
+    columns:
+      - name: id_centre
+        tests: [unique, not_null]
+      - name: nom_centre
+        description: "Département"
+  - name: dim_compte
+    columns:
+      - name: id_compte
+        tests: [unique, not_null]
+      - name: type_compte
+        tests:
+          - accepted_values: {values: ['CHARGE', 'PRODUIT']}
+  - name: dim_projet
+    columns:
+      - name: id_projet
+        tests: [unique, not_null]
